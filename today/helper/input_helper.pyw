@@ -331,9 +331,15 @@ class App:
         self.root.withdraw()
         self.win = None
         self.shown = 0.0
+        self.owner = ""       # 지금 창이 누구 것인지
+        self.pressed = 0.0    # 마우스 왼쪽 버튼이 마지막으로 눌려 있던 때
         self.root.after(30, self.poll)
 
     def poll(self):
+        if WIN:
+            import ctypes
+            if ctypes.windll.user32.GetAsyncKeyState(1) & 0x8000:
+                self.pressed = time.monotonic()
         if line.quit:
             self.server.server_close()
             self.root.destroy()
@@ -341,6 +347,7 @@ class App:
         if line.wanted:
             line.wanted = False
             self.hide()
+            self.owner = line.owner
             self.show()
         elif not line.owner:
             self.hide()
@@ -354,14 +361,33 @@ class App:
         if WIN:
             w.attributes("-toolwindow", True)   # 작업 표시줄에 안 나옴
         w.geometry("120x40+0+-4000")            # 화면 밖
-        w.protocol("WM_DELETE_WINDOW", line.close)
+        w.protocol("WM_DELETE_WINDOW", lambda who=self.owner: line.close(who))
         w.bind("<KeyPress>", self.key)
         w.bind("<FocusOut>", lambda e, me=w: self.blur(me))
         w.update_idletasks()
         w.update()
         self.shown = time.monotonic()
         self.focus(w)
-        w.after(100, lambda: self.focus(w))
+        w.after(100, lambda: self.settle(w))
+
+    def focused(self, w):
+        if WIN:
+            import ctypes
+            u = ctypes.windll.user32
+            return u.GetForegroundWindow() == u.GetAncestor(w.winfo_id(), 2)
+        return self.root.focus_get() is not None
+
+    def settle(self, w):
+        """막 뜬 뒤 0.8초 동안은 키보드를 빼앗겨도(글자를 누른 직후 바탕화면이 가져감) 다시 가져옴.
+        그 사이 마우스로 다른 곳을 누른 것이면 놓아 줌."""
+        if w is not self.win:
+            return
+        if not self.focused(w):
+            if self.pressed > self.shown or time.monotonic() - self.shown > 0.8:
+                return line.close(self.owner)
+            self.focus(w)
+        if time.monotonic() - self.shown < 0.8:
+            w.after(60, lambda: self.settle(w))
 
     def focus(self, w):
         if w is not self.win:
@@ -381,11 +407,11 @@ class App:
         w.focus_force()
 
     def blur(self, w):
-        # 막 뜨는 동안의 흔들림은 무시하고, 다른 곳을 눌렀을 때만 끝냄
-        def check():
-            if w is self.win and self.root.focus_get() is None:
-                line.close()
-        w.after(max(80, int(400 - (time.monotonic() - self.shown) * 1000)), check)
+        # 막 뜨는 동안은 settle이 맡고, 그 뒤에 다른 곳을 눌렀을 때만 끝냄 (그 사이 새로 연 연결은 건드리지 않음)
+        def check(who=self.owner):
+            if w is self.win and time.monotonic() - self.shown >= 0.8 and not self.focused(w):
+                line.close(who)
+        w.after(80, check)
 
     def hide(self):
         if self.win:
