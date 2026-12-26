@@ -8,6 +8,8 @@
 
 **사용법: https://sayhoney1023.github.io/wallpapers/today/**
 
+**English guide: https://sayhoney1023.github.io/wallpapers/today/en/**
+
 ## 도우미 (선택)
 
 키보드 입력, 음악 버튼, 윈도우 알림을 사용하려면 PowerShell에서 아래 명령을 실행하고, 표시된 연결 열쇠를 배경화면 설정 맨 아래의 **도우미 연결 열쇠**에 붙여 넣으세요. 자세한 순서는 [사용법](https://sayhoney1023.github.io/wallpapers/today/)에 있습니다.
