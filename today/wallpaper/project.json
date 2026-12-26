@@ -281,10 +281,17 @@
 				"value": true,
 				"index": 26
 			},
-			"helperkey": {
+			"helperinfo": {
 				"order": 128,
 				"index": 27,
-				"text": "도우미 연결 열쇠 (선택: 키보드, 음악 버튼, 알림)",
+				"type": "text",
+				"value": "",
+				"text": "키보드 입력, 음악 버튼, 윈도우 알림을 쓰려면 도우미를 설치하세요. (선택)\n[설치 방법과 사용법 보기 (Guide)](https://sayhoney1023.github.io/wallpapers/today/)"
+			},
+			"helperkey": {
+				"order": 129,
+				"index": 28,
+				"text": "도우미 연결 열쇠",
 				"type": "textinput",
 				"value": ""
 			}
