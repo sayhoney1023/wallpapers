@@ -308,12 +308,11 @@ input.oninput = () => { ed.keys = [...input.value]; ed.tail = ''; tip(); };
 input.onkeydown = e => { if (e.isComposing) return; if (e.key === 'Enter') submit(input.value); if (e.key === 'Escape') closeEditor(); };
 $('eclose').onclick = closeEditor;
 
-// 도우미(helper/input_helper.pyw)가 켜져 있으면 진짜 키보드로 카드 안에 바로 씀. 꺼져 있으면 화면 자판
+// 도우미(따로 설치하는 프로그램, 선택)가 켜져 있으면 진짜 키보드로 카드 안에 바로 씀. 꺼져 있으면 화면 자판
 let link = null, turn = 0, badKey = false;
 const HELPER_PORT = 47614;
-function helperKey() {
-  if (/^[0-9a-f]{32}$/.test(P.helperkey)) return Promise.resolve({ port: HELPER_PORT, token: P.helperkey });   // 설정에 붙여 넣은 연결 열쇠
-  return new Promise(ok => { const s = document.createElement('script'); s.src = 'helper/token.js?' + Date.now(); s.onload = () => { s.remove(); ok(window.TODAY_HELPER || null); }; s.onerror = () => { s.remove(); ok(null); }; document.head.append(s); });
+function helperKey() {   // 설정에 붙여 넣은 연결 열쇠. 없으면 도우미 없이 동작
+  return Promise.resolve(/^[0-9a-f]{32}$/.test(P.helperkey) ? { port: HELPER_PORT, token: P.helperkey } : null);
 }
 // 도우미를 연결한 적이 없으면 음악 버튼을 숨김 (눌러도 안 되는 버튼은 안 보이는 게 나음)
 async function helperSeen() { document.body.classList.toggle('nohelper', !await helperKey()); }
