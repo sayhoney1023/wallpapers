@@ -42,18 +42,27 @@
         Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue
     }
 
-    # 3. 등록하고 켜기
+    # 3. 이미 켜져 있는 도우미를 끄고, 새로 받은 것을 등록하고 켜기 (둘이 같이 켜져 있으면 열쇠가 맞지 않음)
+    Get-CimInstance Win32_Process -Filter "Name LIKE 'py%'" | Where-Object { $_.CommandLine -like '*input_helper.pyw*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    Start-Sleep -Seconds 1
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $dir 'autostart.ps1') -Do on
 
-    # 4. 연결 열쇠 (도우미가 처음 켜질 때 이 컴퓨터에서 만듦)
-    $key = $null
+    # 4. 연결 열쇠 (도우미가 처음 켜질 때 이 컴퓨터에서 만듦). 그 열쇠로 도우미가 실제로 답하는지까지 확인
+    $key = $null; $answer = '응답 없음'
     $file = Join-Path $dir 'token.js'
     for ($i = 0; $i -lt 30 -and -not $key; $i++) {
         Start-Sleep -Milliseconds 500
-        if ((Test-Path $file) -and ((Get-Content $file -Raw) -match 'token: "([0-9a-f]{32})"')) { $key = $Matches[1] }
+        if ((Test-Path $file) -and ((Get-Content $file -Raw) -match 'token: "([0-9a-f]{32})"')) {
+            $found = $Matches[1]
+            try {
+                Invoke-WebRequest -UseBasicParsing -Method Post -Uri 'http://127.0.0.1:47614/close' -Headers @{ 'X-Today' = $found } -Body 'install' -TimeoutSec 2 | Out-Null
+                $key = $found
+            } catch { $answer = $_.Exception.Message }
+        }
     }
     if (-not $key) {
-        Write-Host '도우미가 켜지지 않았습니다. 이 창을 캡처해서 GitHub의 Issues에 올려 주세요.' -ForegroundColor Yellow
+        Write-Host "도우미가 켜지지 않았습니다. ($answer)" -ForegroundColor Yellow
+        Write-Host '컴퓨터를 다시 시작한 뒤 이 명령을 한 번 더 실행해 주세요.'
         return
     }
     try { Set-Clipboard $key; $copied = ' (이미 복사해 두었습니다)' } catch { $copied = '' }

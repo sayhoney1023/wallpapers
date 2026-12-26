@@ -4,11 +4,8 @@
     if (-not (Test-Path (Join-Path $dir 'input_helper.pyw'))) { Write-Host '설치된 도우미가 없습니다.'; return }
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $dir 'autostart.ps1') -Do off
     if ($LASTEXITCODE -ne 0) { return }
-    $file = Join-Path $dir 'token.js'
-    if ((Test-Path $file) -and ((Get-Content $file -Raw) -match 'token: "([0-9a-f]{32})"')) {
-        try { Invoke-WebRequest -UseBasicParsing -Method Post -Uri 'http://127.0.0.1:47614/quit' -Headers @{ 'X-Today' = $Matches[1] } -TimeoutSec 3 | Out-Null } catch { }
-        Start-Sleep -Seconds 1
-    }
+    Get-CimInstance Win32_Process -Filter "Name LIKE 'py%'" | Where-Object { $_.CommandLine -like "*$dir\input_helper.pyw*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    Start-Sleep -Seconds 1
     Remove-Item 'HKCU:\Software\Classes\AppUserModelId\TODAY.Wallpaper' -Recurse -ErrorAction SilentlyContinue
     try {
         Remove-Item $dir -Recurse -Force -ErrorAction Stop
