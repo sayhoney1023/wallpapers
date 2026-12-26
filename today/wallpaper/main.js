@@ -341,7 +341,8 @@ async function connect() {
     if (!r) { link = null; inl.classList.add('hide'); return connect(); }
     for (const k of r.keys) { typeKey(k); if (link !== l) return; }
     if (r.end) {   // 다른 곳을 누름. 입력칸을 누른 것이면 그대로 두고 이어서 씀
-      link = null; $('inl').classList.add('away'); tip(); return fade(500);
+      link = null; if (holding) { lost = true; return; }   // 입력칸을 누르고 있는 중이면 떼는 순간 다시 이어지므로 회색으로 바꾸지 않음
+      $('inl').classList.add('away'); tip(); return fade(500);
     }
   }
 }
@@ -359,10 +360,10 @@ function typeKey(k) {
   if (k.l && ed.han) return press(SHIFTED[k.l][k.u ? 1 : 0]);
   for (const c of k.c || '') if (c >= ' ') press(c);
 }
-let holding = false, fadeTimer = 0;
+let holding = false, fadeTimer = 0, lost = false;
 const fade = ms => { clearTimeout(fadeTimer); fadeTimer = setTimeout(() => { if (!holding && $('inl').classList.contains('away') && !input.value.trim()) closeEditor(); }, ms); };
-$('inl').addEventListener('mousedown', () => { holding = true; }); addEventListener('mouseup', () => { holding = false; fade(500); });
-const resume = () => { $('inl').classList.remove('away'); connect(); };
+$('inl').addEventListener('mousedown', () => { holding = true; }); addEventListener('mouseup', () => { holding = false; if (lost) { lost = false; $('inl').classList.add('away'); tip(); } fade(500); });
+const resume = () => { lost = false; $('inl').classList.remove('away'); connect(); };
 $('inl').onmouseup = e => { if (!e.target.closest('#iclose,#isave') && !$('inl').classList.contains('wait')) resume(); };
 // 글자를 누르면 그 자리로 커서를 옮김 (누른 곳에서 가장 가까운 글자 사이)
 function caretTo(n) { const v = input.value; ed.keys = [...v.slice(0, n)]; ed.tail = v.slice(n); ed.live = false; typed(); }
