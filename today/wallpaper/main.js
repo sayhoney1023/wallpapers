@@ -2,8 +2,26 @@
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem('today.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('today.' + k, JSON.stringify(v)); } catch (e) {} }
+  set(k, v) {
+    try { localStorage.setItem('today.' + k, JSON.stringify(v)); } catch (e) {}
+    if (KEEP.includes(k)) { const t = store.get('times', {}); t[k] = Math.max(Date.now(), (t[k] || 0) + 1); try { localStorage.setItem('today.times', JSON.stringify(t)); } catch (e) {} vault(k, v, t[k]); }
+  }
 };
+// localStorage는 디스크에 1분 넘게 늦게 쓰일 수 있어서, 그 사이 컴퓨터가 꺼지면 방금 바꾼 것이 사라짐.
+// 잃으면 안 되는 것은 바로 쓰이는 IndexedDB에도 같이 넣고, 켤 때 더 새로운 쪽을 씀
+const KEEP = ['items', 'done', 'week', 'focus'];
+const vaultOpen = new Promise(ok => { try { const q = indexedDB.open('today', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch (e) { ok(null); } });
+async function vault(k, v, t) { const db = await vaultOpen; if (db) try { db.transaction('kv', 'readwrite', { durability: 'strict' }).objectStore('kv').put({ v, t }, k); } catch (e) {} }
+async function vaultCheck() {
+  const db = await vaultOpen; if (!db) return;
+  for (const k of KEEP) {
+    const x = await new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }), t = store.get('times', {});
+    if (x && x.t > (t[k] || 0)) {
+      t[k] = x.t; try { localStorage.setItem('today.' + k, JSON.stringify(x.v)); localStorage.setItem('today.times', JSON.stringify(t)); } catch (e) {}
+      reread(k); if (k === 'items') plan();
+    } else if (store.get(k, null) !== null && (!x || x.t < (t[k] || 0))) vault(k, store.get(k, null), t[k] || 0);
+  }
+}
 const P = { helperkey: '', lang: 'ko', clock24: false, city: '서울', scene: 'auto', myphoto: '', effect: 'auto', layout: 'full', dim: 0, showweather: true, showcalendar: true, showtodo: true, showfocus: true, showmusic: true, todoreset: true, focusmin: 25, breakmin: 5, sound: true, todo: ['', '', '', '', '', ''], dday: [['', ''], ['', '']] };
 const T = {
   ko: { week: '일월화수목금토', date: d => `${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`, am: '오전', pm: '오후', month: (y, m) => `${y}년 ${m + 1}월`, today: '오늘', todo: '오늘 할 일', todoOn: d => `${d.getMonth() + 1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`, empty: '"추가"를 눌러 적어 보세요', all: '모두 끝냈어요', add: '+ 추가', addTo: n => `${n}에 추가`, edit: '고치기', undo: '되돌리기', moreList: (a, b) => `더 보기 (${a}/${b})`, late: d => `${d.getMonth() + 1}/${d.getDate()}`, hold: '예: 오후 3시 치과', tip: '시간을 같이 쓰면 그 시각에 알려줘요', tipTime: '알림', words: { soon: '%분 뒤 시작해요', now: '지금 시작이에요', late: '%분 전에 시작했어요' }, tmr: '내일', wd: [...'일월화수목금토'], yearTip: '날짜를 누르면 그날로, 달 이름을 누르면 그 달로 가요', badKey: '연결 열쇠가 맞지 않아요', getting: '키보드를 켜는 중이에요', noHelper: '도우미가 꺼져 있어요', useKeys: '화면 자판 쓰기', others: n => `외 ${n}개`, past: '지남', gone: '지난 시간이라 알림 없음', goneTip: '지난 날에는 기록으로만 남아요', flip: t => `${t}로 바꾸기`, enterTip: 'Enter로 저장', away: '여기를 누르면 이어서 쓸 수 있어요', enter: '추가', save: '저장', space: '띄어쓰기', mins: n => n <= 0 ? '지금' : n < 60 ? `${n}분 뒤` : `${Math.floor(n / 60)}시간 ${n % 60 ? n % 60 + '분 ' : ''}뒤`, tomorrow: '내일', clockOf: (h, m) => `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${pad(m)}`, focus: '집중', rest: '휴식', go: '시작', pause: '멈춤', more: '계속', reset: '처음', times: n => n ? `오늘 ${n}번 집중` : '', feel: '체감', hum: '습도', dust: '미세먼지', fine: '초미세', grade: ['좋음', '보통', '나쁨', '매우 나쁨'], hour: h => h === 0 ? '자정' : h === 12 ? '정오' : (h < 12 ? '오전 ' : '오후 ') + (h % 12) + '시', h: h => h + '시', fail: m => `날씨를 불러오지 못했어요. ${m < 1 ? '30초' : m + '분'} 뒤에 다시 시도할게요`, nocity: c => `"${c}"을(를) 찾지 못했어요. 도시 이름을 확인해 주세요`, load: '날씨를 불러오는 중', rain: s => `${s}부터 비 소식이 있어요. 우산을 챙기세요`, rainnow: '지금 비가 와요', snow: s => `${s}부터 눈 소식이 있어요`, snownow: '지금 눈이 와요', dusty: '미세먼지가 많아요. 마스크를 챙기세요', cold: '많이 추워요. 따뜻하게 입으세요', hot: '많이 더워요. 물을 자주 드세요',
@@ -193,7 +211,13 @@ setInterval(() => {
 $('tmore').onclick = () => { page++; todos(); };
 $('tundo').onclick = () => { if (undo) items.push(undo); undo = null; saveItems(); };
 $('tadd').onclick = () => !$('inl').classList.contains('hide') && !ed.id ? resume() : openEditor();   // 쓰던 글이 있으면 이어서
-addEventListener('storage', e => { if (e.key === 'today.items') { items = store.get('items', []); calendar(); todos(); yearDraw(); } if (e.key === 'today.done') todos(); if (e.key === 'today.week') { week = !!store.get('week', false); weatherDraw(); } });
+function reread(k) {
+  if (k === 'items') { items = store.get('items', []); calendar(); todos(); yearDraw(); }
+  if (k === 'done') todos();
+  if (k === 'week') { week = !!store.get('week', false); weatherDraw(); }
+}
+addEventListener('storage', e => { if (e.key && e.key.startsWith('today.')) reread(e.key.slice(6)); });
+setTimeout(vaultCheck);
 
 // 앞으로 일주일 일정을 도우미에게 맡김: 배경화면이 멈춰 있어도(게임, 화면 꺼짐) 윈도우 알림이 뜸. 도우미가 없으면 배경화면이 직접 소리를 냄
 let planned = 0;
