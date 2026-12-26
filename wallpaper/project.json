@@ -1,0 +1,293 @@
+{
+	"contentrating": "Everyone",
+	"description": "시계, 날씨, 달력, 할 일, 집중 타이머, 음악",
+	"file": "index.html",
+	"preview": "preview.jpg",
+	"tags": [
+		"Landscape"
+	],
+	"title": "TODAY",
+	"type": "web",
+	"general": {
+		"properties": {
+			"language": {
+				"order": 101,
+				"text": "언어 / Language",
+				"type": "combo",
+				"value": "ko",
+				"options": [
+					{
+						"label": "한국어",
+						"value": "ko"
+					},
+					{
+						"label": "English",
+						"value": "en"
+					}
+				],
+				"index": 0
+			},
+			"layout": {
+				"order": 102,
+				"text": "화면 구성",
+				"type": "combo",
+				"value": "full",
+				"options": [
+					{
+						"label": "전체",
+						"value": "full"
+					},
+					{
+						"label": "시계만",
+						"value": "clock"
+					}
+				],
+				"index": 1
+			},
+			"scene": {
+				"order": 103,
+				"text": "배경 사진",
+				"type": "combo",
+				"value": "auto",
+				"options": [
+					{
+						"label": "시간에 따라 자동",
+						"value": "auto"
+					},
+					{
+						"label": "새벽",
+						"value": "dawn"
+					},
+					{
+						"label": "낮",
+						"value": "day"
+					},
+					{
+						"label": "노을",
+						"value": "dusk"
+					},
+					{
+						"label": "밤",
+						"value": "night"
+					}
+				],
+				"index": 2
+			},
+			"myphoto": {
+				"order": 104,
+				"text": "내 사진 사용",
+				"type": "file",
+				"value": "",
+				"index": 3
+			},
+			"dim": {
+				"order": 105,
+				"text": "배경 어둡게",
+				"type": "slider",
+				"value": 0,
+				"min": 0,
+				"max": 60,
+				"fraction": false,
+				"step": 1,
+				"index": 4
+			},
+			"clock24": {
+				"order": 106,
+				"text": "24시간제",
+				"type": "bool",
+				"value": false,
+				"index": 5
+			},
+			"showweather": {
+				"order": 107,
+				"text": "날씨 보기",
+				"type": "bool",
+				"value": true,
+				"index": 6
+			},
+			"city": {
+				"order": 108,
+				"text": "도시 이름",
+				"type": "textinput",
+				"value": "서울",
+				"condition": "showweather.value == true",
+				"index": 7
+			},
+			"effect": {
+				"order": 109,
+				"text": "비와 눈 효과",
+				"type": "combo",
+				"value": "auto",
+				"options": [
+					{
+						"label": "실제 날씨대로",
+						"value": "auto"
+					},
+					{
+						"label": "끄기",
+						"value": "off"
+					},
+					{
+						"label": "비",
+						"value": "rain"
+					},
+					{
+						"label": "눈",
+						"value": "snow"
+					}
+				],
+				"index": 8
+			},
+			"showcalendar": {
+				"order": 110,
+				"text": "달력 보기",
+				"type": "bool",
+				"value": true,
+				"index": 9
+			},
+			"showtodo": {
+				"order": 111,
+				"text": "할 일과 일정 보기",
+				"type": "bool",
+				"value": true,
+				"index": 10
+			},
+			"todo1": {
+				"order": 112,
+				"text": "매일 할 일 1",
+				"type": "textinput",
+				"value": "",
+				"condition": "showtodo.value == true",
+				"index": 11
+			},
+			"todo2": {
+				"order": 113,
+				"text": "매일 할 일 2",
+				"type": "textinput",
+				"value": "",
+				"condition": "showtodo.value == true",
+				"index": 12
+			},
+			"todo3": {
+				"order": 114,
+				"text": "매일 할 일 3",
+				"type": "textinput",
+				"value": "",
+				"condition": "showtodo.value == true",
+				"index": 13
+			},
+			"todo4": {
+				"order": 115,
+				"text": "매일 할 일 4",
+				"type": "textinput",
+				"value": "",
+				"condition": "showtodo.value == true",
+				"index": 14
+			},
+			"todo5": {
+				"order": 116,
+				"text": "매일 할 일 5",
+				"type": "textinput",
+				"value": "",
+				"condition": "showtodo.value == true",
+				"index": 15
+			},
+			"todo6": {
+				"order": 117,
+				"text": "매일 할 일 6",
+				"type": "textinput",
+				"value": "",
+				"condition": "showtodo.value == true",
+				"index": 16
+			},
+			"todoreset": {
+				"order": 118,
+				"text": "매일 할 일 체크를 날마다 새로 시작",
+				"type": "bool",
+				"value": true,
+				"condition": "showtodo.value == true",
+				"index": 17
+			},
+			"dday1name": {
+				"order": 119,
+				"text": "디데이 1 이름",
+				"type": "textinput",
+				"value": "",
+				"index": 18
+			},
+			"dday1date": {
+				"order": 120,
+				"text": "디데이 1 날짜 (예: 2027-01-01)",
+				"type": "textinput",
+				"value": "",
+				"index": 19
+			},
+			"dday2name": {
+				"order": 121,
+				"text": "디데이 2 이름",
+				"type": "textinput",
+				"value": "",
+				"index": 20
+			},
+			"dday2date": {
+				"order": 122,
+				"text": "디데이 2 날짜 (예: 2027-01-01)",
+				"type": "textinput",
+				"value": "",
+				"index": 21
+			},
+			"showfocus": {
+				"order": 123,
+				"text": "집중 타이머 보기",
+				"type": "bool",
+				"value": true,
+				"index": 22
+			},
+			"focusmin": {
+				"order": 124,
+				"text": "집중 시간(분)",
+				"type": "slider",
+				"value": 25,
+				"min": 5,
+				"max": 90,
+				"fraction": false,
+				"step": 5,
+				"condition": "showfocus.value == true",
+				"index": 23
+			},
+			"breakmin": {
+				"order": 125,
+				"text": "휴식 시간(분)",
+				"type": "slider",
+				"value": 5,
+				"min": 1,
+				"max": 30,
+				"fraction": false,
+				"step": 1,
+				"condition": "showfocus.value == true",
+				"index": 24
+			},
+			"sound": {
+				"order": 126,
+				"text": "타이머와 일정 알림 소리",
+				"type": "bool",
+				"value": true,
+				"index": 25
+			},
+			"showmusic": {
+				"order": 127,
+				"text": "음악 보기",
+				"type": "bool",
+				"value": true,
+				"index": 26
+			},
+			"helperkey": {
+				"order": 128,
+				"index": 27,
+				"text": "도우미 연결 열쇠 (선택: 키보드, 음악 버튼, 알림)",
+				"type": "textinput",
+				"value": ""
+			}
+		}
+	}
+}

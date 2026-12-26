@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>오늘</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="scene"><div class="photo" id="photoA"></div><div class="photo" id="photoB"></div><div id="shade"></div><canvas id="sky"></canvas></div>
+
+<header id="hero">
+  <div id="time"><span id="ampm"></span><span id="hm"></span></div>
+  <div id="date"></div>
+  <div id="hint"></div>
+  <div id="ddays"></div>
+</header>
+
+<aside id="side">
+  <section class="card" id="weather">
+    <div class="wtop">
+      <div id="wicon"></div>
+      <div class="wnow"><b id="wtemp">–</b><span id="wtext"></span></div>
+      <div class="wmeta"><span id="wcity"></span><span id="wrange"></span></div>
+    </div>
+    <div id="hours"></div>
+    <div id="wfoot"></div>
+  </section>
+
+  <section class="card" id="calendar">
+    <div class="chead"><b id="cmonth"></b><span><button id="cyear" aria-label="1년 달력"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 2.800v4M16 2.800v4"/><g><circle cx="8" cy="13.500" r="1.150"/><circle cx="12" cy="13.500" r="1.150"/><circle cx="16" cy="13.500" r="1.150"/><circle cx="8" cy="17" r="1.150"/><circle cx="12" cy="17" r="1.150"/><circle cx="16" cy="17" r="1.150"/></g></svg></button><button id="cprev" aria-label="이전 달">‹</button><button id="ctoday"></button><button id="cnext" aria-label="다음 달">›</button></span></div>
+    <div id="cgrid"></div>
+    <div id="cnote"></div>
+  </section>
+
+  <section class="card" id="todo">
+    <div class="chead"><b id="ttitle"></b><span><i id="tcount"></i><button id="tadd"></button></span></div>
+    <div id="inl" class="hide"><div><span id="itext"></span><button id="ihan"></button><button id="isave"></button><button id="iclose">✕</button></div><p id="ihint"></p></div>
+    <ul id="tlist"></ul>
+    <div id="tnext" class="hide"><b></b><em></em><span></span><i></i></div>
+    <div id="tfoot"><button id="tmore"></button><button id="tundo"></button></div>
+  </section>
+</aside>
+
+<footer id="dock">
+  <section class="card" id="focus">
+    <svg viewBox="0 0 100 100" id="ring"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" id="arc" pathLength="1"/></svg>
+    <div class="finfo"><span id="fmode"></span><b id="ftime"></b><span id="fdots"></span></div>
+    <div class="fbtn"><button id="fgo"></button><button id="freset"></button></div>
+  </section>
+  <section class="card" id="music">
+    <img id="mcover" alt="">
+    <div class="minfo"><b id="mtitle"></b><span id="martist"></span><div id="mbar"><div><i id="mfill"></i></div></div></div>
+    <div id="mctl">
+      <button id="mprev"><svg viewBox="0 0 24 24"><path d="M6 5h2.4v14H6zM19 5.6v12.8a.8.8 0 0 1-1.2.7L9 12.7a.8.8 0 0 1 0-1.4l8.800-6.400a.8.8 0 0 1 1.200.700z"/></svg></button>
+      <button id="mplay"><svg viewBox="0 0 24 24"><path class="p1" d="M7.500 4.800v14.400a1 1 0 0 0 1.500.900l11.500-7.200a1 1 0 0 0 0-1.800L9 3.900a1 1 0 0 0-1.500.900z"/><path class="p2" d="M6.500 4.500h3.700v15H6.500zM13.800 4.500h3.700v15h-3.700z"/></svg></button>
+      <button id="mnext"><svg viewBox="0 0 24 24"><path d="M15.600 5H18v14h-2.400zM5 5.600v12.800a.8.8 0 0 0 1.200.7L15 12.700a.8.8 0 0 0 0-1.400L6.200 4.900A.8.8 0 0 0 5 5.600z"/></svg></button>
+    </div>
+  </section>
+</footer>
+<section class="card hide" id="year">
+  <div class="chead"><span><button id="yprev">‹</button><b id="ytitle"></b><button id="ynext">›</button></span><span><i id="yinfo"></i><button id="yclose">✕</button></span></div>
+  <div id="ygrid"></div>
+</section>
+<section class="card hide" id="editor">
+  <div class="chead"><b id="etitle"></b><button id="eclose" aria-label="닫기">✕</button></div>
+  <input id="einput" maxlength="60" autocomplete="off" spellcheck="false">
+  <div id="ehint"></div>
+  <div id="keys"></div>
+</section>
+<div id="flash"></div>
+<script src="holidays.js"></script>
+<script src="hangul.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
