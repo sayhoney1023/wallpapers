@@ -4,11 +4,13 @@
 
 ![TODAY 화면](../docs/today/img/hero.jpg)
 
+**창작마당: https://steamcommunity.com/sharedfiles/filedetails/?id=3863520469**
+
 **사용법: https://sayhoney1023.github.io/wallpapers/today/**
 
 ## 도우미 (선택)
 
-도우미 없이도 기본 기능을 사용할 수 있습니다. 키보드 입력, 음악 버튼, 윈도우 알림이 필요하면 PowerShell에서 아래 명령을 실행하세요.
+키보드 입력, 음악 버튼, 윈도우 알림을 사용하려면 PowerShell에서 아래 명령을 실행하고, 표시된 연결 열쇠를 배경화면 설정 맨 아래의 **도우미 연결 열쇠**에 붙여 넣으세요. 자세한 순서는 [사용법](https://sayhoney1023.github.io/wallpapers/today/)에 있습니다.
 
 ```powershell
 irm https://raw.githubusercontent.com/sayhoney1023/wallpapers/main/today/install.ps1 | iex
