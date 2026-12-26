@@ -364,6 +364,17 @@ const fade = ms => { clearTimeout(fadeTimer); fadeTimer = setTimeout(() => { if 
 $('inl').addEventListener('mousedown', () => { holding = true; }); addEventListener('mouseup', () => { holding = false; fade(500); });
 const resume = () => { $('inl').classList.remove('away'); connect(); };
 $('inl').onmouseup = e => { if (!e.target.closest('#iclose,#isave') && !$('inl').classList.contains('wait')) resume(); };
+// 글자를 누르면 그 자리로 커서를 옮김 (누른 곳에서 가장 가까운 글자 사이)
+function caretTo(n) { const v = input.value; ed.keys = [...v.slice(0, n)]; ed.tail = v.slice(n); ed.live = false; typed(); }
+$('itext').onmousedown = e => {
+  const v = input.value; if (e.button || !v) return; let i = 0, n = v.length;
+  find: for (const t of $('itext').childNodes) if (t.nodeType === 3) for (let j = 0; j < t.length; j++, i++) {
+    const r = document.createRange(); r.setStart(t, j); r.setEnd(t, j + 1); const b = r.getBoundingClientRect();
+    if (e.clientX < b.left + b.width / 2) { n = i; break find; }
+  }
+  caretTo(n);
+};
+input.onclick = () => { if (input.selectionStart === input.selectionEnd) caretTo(input.selectionStart); };
 $('isave').onclick = () => submit(input.value);
 $('ihan').onclick = e => { ed.han = !ed.han; tip(); };
 $('iclose').onclick = e => { e.stopPropagation(); closeEditor(); };
